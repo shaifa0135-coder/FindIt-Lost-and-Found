@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Browse Items | FindIt</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/browse.css') }}">
+
+    <style>
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .item-card {
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .10);
+        }
+
+        .item-image-wrapper {
+            width: 100%;
+            height: 210px;
+            background: var(--image-placeholder, #e9eef5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .item-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: #64748b;
+        }
+
+        .image-placeholder span {
+            font-size: 42px;
+        }
+
+        .image-placeholder p {
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .item-card-content {
+            padding: 20px;
+        }
+
+        .item-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-card h3 {
+            margin: 0 0 8px;
+            font-size: 21px;
+        }
+
+        .category {
+            display: inline-block;
+            font-size: 12px;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: rgba(59, 130, 246, .10);
+            color: #3b82f6;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .item-details {
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color, #e5e7eb);
+        }
+
+        .item-details p {
+            font-size: 13px;
+            margin: 8px 0;
+        }
+
+        .claim-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color, #e5e7eb);
+        }
+
+        .claim-section textarea {
+            width: 100%;
+            min-height: 90px;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-color, #d1d5db);
+            resize: vertical;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .claim-section button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .claim-section button:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .item-image-wrapper {
+                height: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="{{ url_for('main.home') }}" class="logo">FindIt<span>.</span></a>
+
+    <nav>
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.browse_items') }}" class="active">Browse Items</a>
+        <a href="{{ url_for('main.report_item') }}">Report Item</a>
+        <a href="{{ url_for('main.logout') }}">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <span class="eyebrow">COMMUNITY LOST & FOUND</span>
+        <h1>Browse Items</h1>
+        <p>Search through lost and found reports to help reconnect people with their belongings.</p>
+    </section>
+
+    <section class="search-panel">
+        <form method="GET" action="{{ url_for('main.browse_items') }}">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search item, category or location..."
+                value="{{ search }}"
+            >
+
+            <select name="type">
+                <option value="">All Items</option>
+
+                <option value="Lost"
+                    {% if selected_type == 'Lost' %}selected{% endif %}>
+                    Lost Items
+                </option>
+
+                <option value="Found"
+                    {% if selected_type == 'Found' %}selected{% endif %}>
+                    Found Items
+                </option>
+            </select>
+
+            <button type="submit">Search</button>
+
+            <a href="{{ url_for('main.browse_items') }}" class="reset-button">
+                Reset
+            </a>
+
+        </form>
+    </section>
+
+    <section class="results-heading">
+        <h2>Available Reports</h2>
+        <span>{{ items|length }} result(s)</span>
+    </section>
+
+    <section class="items-grid">
+
+        {% for item in items %}
+
+        <article class="item-card">
+
+            <div class="item-image-wrapper">
+
+                {% if item['image'] %}
+
+                    <img
+                        src="{{ url_for('static', filename=item['image']) }}"
+                        alt="{{ item['title'] }}"
+                        class="item-image"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+
+                    <div class="image-placeholder" style="display:none;">
+                        <span>📷</span>
+                        <p>Image unavailable</p>
+                    </div>
+
+                {% else %}
+
+                    <div class="image-placeholder">
+                        <span>📦</span>
+                        <p>No photograph uploaded</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="item-card-content">
+
+                <div class="item-card-top">
+
+                    <span class="item-type {{ item['item_type']|lower }}">
+                        {{ item['item_type'] }}
+                    </span>
+
+                    <span class="item-status">
+                        {{ item['status'] }}
+                    </span>
+
+                </div>
+
+                <h3>{{ item['title'] }}</h3>
+
+                <span class="category">{{ item['category'] }}</span>
+
+                <p class="description">
+                    {{ item['description'] }}
+                </p>
+
+                <div class="item-details">
+                    <p>📍 {{ item['location'] }}</p>
+                    <p>📅 {{ item['item_date'] }}</p>
+                    <p>👤 Reported by {{ item['reporter_name'] }}</p>
+                </div>
+
+                {% if item['item_type'] == 'Found' and item['user_id'] != session['user_id'] and item['status'] == 'Open' %}
+
+                <div class="claim-section">
+
+                    <form method="POST"
+                          action="{{ url_for('main.submit_claim', item_id=item['id']) }}">
+
+                        <label for="claim-message-{{ item['id'] }}">
+                            Why are you claiming this item?
+                        </label>
+
+                        <textarea
+                            id="claim-message-{{ item['id'] }}"
+                            name="message"
+                            placeholder="Describe the item or provide details that help verify your ownership..."
+                            maxlength="1000"
+                            required
+                        ></textarea>
+
+                        <button type="submit">Submit Claim</button>
+
+                    </form>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No items found</h3>
+            <p>Try another search term or change the selected filter.</p>
+            <a href="{{ url_for('main.browse_items') }}">View all reports</a>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 FindIt. Lost & Found Management System.</p>
+</footer>
+
+</body>
+</html>

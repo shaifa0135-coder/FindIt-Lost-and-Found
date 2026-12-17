@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | User Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="brand">Find<span>It</span></div>
+
+        <div class="header-right">
+            <span>Administrator: {{ session.get('user_name') }}</span>
+            <a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a>
+            <a href="{{ url_for('main.logout') }}" class="logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="welcome">
+            <p class="eyebrow">ADMINISTRATION / USERS</p>
+            <h1>User Management</h1>
+            <p>View, search and monitor all registered FindIt accounts.</p>
+        </section>
+
+        <section class="user-summary">
+            <div>
+                <span>Total Registered Users</span>
+                <h2>{{ users|length }}</h2>
+            </div>
+            <div class="summary-icon">👥</div>
+        </section>
+
+        <section class="users-section">
+
+            <div class="section-heading">
+                <h2>Registered Accounts</h2>
+                <span id="resultsCount">{{ users|length }} accounts found</span>
+            </div>
+
+            <div class="user-controls">
+
+                <div class="user-search">
+                    <input
+                        type="search"
+                        id="userSearch"
+                        placeholder="Search by name or email..."
+                        aria-label="Search users by name or email"
+                    >
+                </div>
+
+                <div class="user-filter">
+                    <select id="roleFilter" aria-label="Filter users by role">
+                        <option value="all">All Roles</option>
+                        <option value="admin">Admins</option>
+                        <option value="user">Users</option>
+                    </select>
+                </div>
+
+            </div>
+
+            {% if users %}
+
+            <div class="table-wrapper">
+                <table class="users-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="user-row" data-role="{{ user.role|lower }}">
+                            <td>#{{ user.id }}</td>
+
+                            <td class="user-name">
+                                {{ user.name }}
+                            </td>
+
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                {% if user.role == 'admin' %}
+                                    <span class="role-badge admin-role">Admin</span>
+                                {% else %}
+                                    <span class="role-badge user-role">User</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ user.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-search-results" id="noSearchResults" hidden>
+                <span>🔍</span>
+                <h3>No matching accounts</h3>
+                <p>Try another name, email or role.</p>
+            </div>
+
+            {% else %}
+
+            <div class="empty-users">
+                <span>👤</span>
+                <h3>No registered users found</h3>
+                <p>User accounts will appear here after registration.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+            FindIt Admin Panel · User Management
+        </footer>
+
+    </main>
+
+    <script>
+        const searchInput = document.getElementById("userSearch");
+        const roleFilter = document.getElementById("roleFilter");
+        const userRows = document.querySelectorAll(".user-row");
+        const resultsCount = document.getElementById("resultsCount");
+        const noResults = document.getElementById("noSearchResults");
+        const tableWrapper = document.querySelector(".table-wrapper");
+
+        function filterUsers() {
+            const searchText = searchInput.value.trim().toLowerCase();
+            const selectedRole = roleFilter.value;
+
+            let visibleCount = 0;
+
+            userRows.forEach(row => {
+                const name = row.cells[1].textContent.toLowerCase();
+                const email = row.cells[2].textContent.toLowerCase();
+                const role = row.dataset.role;
+
+                const matchesSearch =
+                    name.includes(searchText) ||
+                    email.includes(searchText);
+
+                const matchesRole =
+                    selectedRole === "all" ||
+                    role === selectedRole;
+
+                if (matchesSearch && matchesRole) {
+                    row.style.display = "";
+                    visibleCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            resultsCount.textContent =
+                visibleCount + (visibleCount === 1 ? " account found" : " accounts found");
+
+            if (noResults && tableWrapper) {
+                noResults.hidden = visibleCount !== 0;
+                tableWrapper.style.display =
+                    visibleCount === 0 ? "none" : "";
+            }
+        }
+
+        searchInput.addEventListener("input", filterUsers);
+        roleFilter.addEventListener("change", filterUsers);
+    </script>
+
+</body>
+</html>

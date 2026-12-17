@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Admin Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #172033;
+            --muted: #718096;
+            --border: #e5eaf2;
+            --primary: #635bdb;
+            --primary-soft: #eeedff;
+            --green: #15966b;
+            --red: #df5264;
+            --orange: #d58b31;
+            --shadow: 0 8px 28px rgba(31, 41, 55, .055);
+        }
+
+        body.dark-mode {
+            --bg: #0c1220;
+            --surface: #151e2e;
+            --surface-soft: #1b2739;
+            --text: #edf2fa;
+            --muted: #9aa9bd;
+            --border: #29364a;
+            --primary: #918aff;
+            --primary-soft: #292747;
+            --green: #42c99b;
+            --red: #ff7585;
+            --orange: #f2b45e;
+            --shadow: 0 8px 28px rgba(0, 0, 0, .16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            transition: background .2s, color .2s;
+        }
+
+        .dashboard {
+            max-width: 1450px;
+            margin: auto;
+            padding: 28px 34px 50px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .brand span { color: var(--primary); }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-link, .theme-toggle {
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .theme-toggle:hover, .top-link:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .welcome {
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .welcome h1 {
+            font-size: clamp(27px, 4vw, 36px);
+            letter-spacing: -1px;
+            margin: 9px 0;
+        }
+
+        .welcome p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 34px 0 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 18px;
+            margin: 0;
+            letter-spacing: -.3px;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            right: -27px;
+            top: -30px;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--primary-soft);
+            font-size: 18px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-top: 16px;
+        }
+
+        .stat-note {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .analytics-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .analytics-card h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        .analytics-card > p {
+            margin: 0 0 23px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .bar-row { margin-bottom: 18px; }
+
+        .bar-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .bar-info span:first-child { color: var(--muted); }
+
+        .bar-track {
+            height: 9px;
+            width: 100%;
+            background: var(--surface-soft);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            min-width: 0;
+            border-radius: 20px;
+            transition: width .5s ease;
+        }
+
+        .bar-lost { background: #e5a34e; }
+        .bar-found { background: #36b88d; }
+        .bar-open { background: #6e91e8; }
+        .bar-resolved { background: #36b88d; }
+        .bar-pending { background: #e5a34e; }
+        .bar-approved { background: #36b88d; }
+        .bar-rejected { background: #df6676; }
+        .bar-category { background: var(--primary); }
+
+        .month-list {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            min-height: 160px;
+            padding-top: 10px;
+        }
+
+        .month-column {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: end;
+            align-items: center;
+            gap: 8px;
+            height: 150px;
+        }
+
+        .month-bar {
+            width: min(100%, 34px);
+            min-height: 3px;
+            border-radius: 7px 7px 2px 2px;
+            background: linear-gradient(180deg, var(--primary), #9d97f3);
+        }
+
+        .month-column strong {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .month-column small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .empty-chart {
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px 0;
+        }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .management-card {
+            display: block;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            transition: .2s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .management-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .management-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .management-card h3 {
+            margin: 0 0 7px;
+            font-size: 14px;
+        }
+
+        .management-card p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .management-arrow {
+            display: block;
+            text-align: right;
+            color: var(--primary);
+            font-size: 19px;
+            margin-top: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding-top: 40px;
+        }
+
+        @media(max-width: 900px) {
+            .management-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 650px) {
+            .dashboard { padding: 20px 15px 35px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .top-actions { flex-wrap: wrap; }
+        }
+
+        @media(max-width: 420px) {
+            .stats-grid, .management-grid { grid-template-columns: 1fr; }
+            .stat-value { font-size: 28px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <header class="topbar">
+        <div class="brand">Find<span>It.</span></div>
+
+        <div class="top-actions">
+            <a class="top-link" href="{{ url_for('main.dashboard') }}">
+                ← User Dashboard
+            </a>
+
+            <button class="theme-toggle" id="themeToggle"
+                    type="button" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
+
+            <a class="top-link" href="{{ url_for('main.logout') }}">
+                Logout ↗
+            </a>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <div class="eyebrow">Administration Center</div>
+        <h1>Welcome back, Administrator.</h1>
+        <p>Monitor platform activity, manage reports, and oversee the FindIt community.</p>
+    </section>
+
+    <div class="section-heading">
+        <h2>Platform Overview</h2>
+        <span>Live database statistics</span>
+    </div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Users</span>
+                <span class="stat-icon">👥</span>
+            </div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-note">Registered accounts</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Reports</span>
+                <span class="stat-icon">📋</span>
+            </div>
+            <div class="stat-value">{{ total_items }}</div>
+            <div class="stat-note">Lost and found reports</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Claims</span>
+                <span class="stat-icon">🤝</span>
+            </div>
+            <div class="stat-value">{{ total_claims }}</div>
+            <div class="stat-note">Submitted claim requests</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Pending Claims</span>
+                <span class="stat-icon">⏳</span>
+            </div>
+            <div class="stat-value">{{ pending_claims }}</div>
+            <div class="stat-note">Awaiting a decision</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Resolved Reports</span>
+                <span class="stat-icon">✅</span>
+            </div>
+            <div class="stat-value">{{ resolved_items }}</div>
+            <div class="stat-note">Successfully resolved items</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Open Reports</span>
+                <span class="stat-icon">🔎</span>
+            </div>
+            <div class="stat-value">{{ open_items }}</div>
+            <div class="stat-note">Currently active reports</div>
+        </div>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Analytics & Insights</h2>
+        <span>Based on stored platform records</span>
+    </div>
+
+    <section class="analytics-grid">
+
+        <div class="analytics-card">
+            <h3>Lost vs Found Reports</h3>
+            <p>Distribution of submitted item reports.</p>
+
+            <div class="bar-row">
+                <div class="bar-info">
+                    <span>Lost Reports</span>
+                    <strong>{{ lost_items }}</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill bar-lost"
+                         style="width: {{ (lost_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-info">
+                    <span>Found Reports</span>
+                    <strong>{{ found_items }}</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill bar-found"
+                         style="width: {{ (found_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Report Status Overview</h3>
+            <p>Current status of all reported items.</p>
+
+            <div class="bar-row">
+                <div class="bar-info">
+                    <span>Open</span>
+                    <strong>{{ open_items }}</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill bar-open"
+                         style="width: {{ (open_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bar-row">
+                <div class="bar-info">
+                    <span>Resolved</span>
+                    <strong>{{ resolved_items }}</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill bar-resolved"
+                         style="width: {{ (resolved_items / total_items * 100) if total_items else 0 }}%">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Monthly Report Trends</h3>
+            <p>Report submissions across recent months.</p>
+
+            {% if monthly_reports %}
+            <div class="month-list">
+                {% for report in monthly_reports %}
+                <div class="month-column">
+                    <strong>{{ report['total'] }}</strong>
+                    <div class="month-bar"
+                         style="height: {{ (report['total'] / (monthly_reports | map(attribute='total') | max) * 100) if monthly_reports | length and (monthly_reports | map(attribute='total') | max) else 3 }}%">
+                    </div>
+                    <small>{{ report['month'] }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-chart">No monthly report data available yet.</div>
+            {% endif %}
+        </div>
+
+        <div class="analytics-card">
+            <h3>Popular Item Categories</h3>
+            <p>Most frequently reported item categories.</p>
+
+            {% if category_stats %}
+                {% for category in category_stats %}
+                <div class="bar-row">
+                    <div class="bar-info">
+                        <span>{{ category['category'] }}</span>
+                        <strong>{{ category['total'] }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill bar-category"
+                             style="width: {{ (category['total'] / (category_stats | map(attribute='total') | max) * 100) if category_stats | length and (category_stats | map(attribute='total') | max) else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-chart">No category data available yet.</div>
+            {% endif %}
+        </div>
+
+        <div class="analytics-card">
+            <h3>Claim Status Distribution</h3>
+            <p>Overview of claim request decisions.</p>
+
+            {% if claim_status_stats %}
+                {% for claim in claim_status_stats %}
+                    {% set status = claim['status'] | lower %}
+                    {% set percentage = (claim['total'] / total_claims * 100) if total_claims else 0 %}
+
+                    <div class="bar-row">
+                        <div class="bar-info">
+                            <span>{{ claim['status'] }}</span>
+                            <strong>{{ claim['total'] }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill
+                                {% if status == 'approved' %}bar-approved
+                                {% elif status == 'rejected' %}bar-rejected
+                                {% else %}bar-pending{% endif %}"
+                                style="width: {{ percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-chart">No claim statistics available yet.</div>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <div class="section-heading">
+        <h2>Management Center</h2>
+        <span>Administrative tools</span>
+    </div>
+
+    <section class="management-grid">
+
+        <a href="{{ url_for('main.admin_users') }}"
+           class="management-card">
+            <div class="management-icon">👥</div>
+            <h3>User Management</h3>
+            <p>Review registered accounts and manage user information.</p>
+            <span class="management-arrow">↗</span>
+        </a>
+
+        <a href="{{ url_for('main.admin_reports') }}"
+           class="management-card">
+            <div class="management-icon">📁</div>
+            <h3>Report Management</h3>
+            <p>Review, search, filter, and manage lost and found reports.</p>
+            <span class="management-arrow">↗</span>
+        </a>
+
+        <a href="{{ url_for('main.admin_claims') }}"
+           class="management-card">
+            <div class="management-icon">🤝</div>
+            <h3>Claim Monitoring</h3>
+            <p>Monitor submitted claims and their current decisions.</p>
+            <span class="management-arrow">↗</span>
+        </a>
+
+        <a href="{{ url_for('main.admin_activity_logs') }}"
+           class="management-card">
+            <div class="management-icon">📊</div>
+            <h3>Activity Logs</h3>
+            <p>Track important user and administrator activities.</p>
+            <span class="management-arrow">↗</span>
+        </a>
+
+    </section>
+
+    <footer class="footer">
+        © 2026 FindIt — Lost and Found Management System.
+        Designed for a smarter community.
+    </footer>
+
+</div>
+
+<script>
+    const body = document.body;
+    const themeButton = document.getElementById("themeToggle");
+
+    function applyTheme(theme) {
+        body.classList.toggle("dark-mode", theme === "dark");
+
+        themeButton.textContent =
+            theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function toggleTheme() {
+        const newTheme =
+            body.classList.contains("dark-mode") ? "light" : "dark";
+
+        localStorage.setItem("findit-admin-theme", newTheme);
+        applyTheme(newTheme);
+    }
+
+    const savedTheme =
+        localStorage.getItem("findit-admin-theme") || "dark";
+
+    applyTheme(savedTheme);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | My Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #5367e8;
+            --primary-dark: #4054d6;
+            --navy: #15213b;
+            --muted: #7b8499;
+            --background: #f5f7fc;
+            --white: #ffffff;
+            --border: #edf0f7;
+            --green: #16a579;
+            --orange: #ed9a42;
+            --purple: #8865dc;
+            --shadow: 0 12px 35px rgba(35, 50, 90, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--navy);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .dashboard-shell {
+            max-width: 1440px;
+            margin: auto;
+            padding: 25px 5%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 38px;
+            gap: 20px;
+        }
+
+        .brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            color: #69748a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .admin-nav-link {
+            color: #8865dc !important;
+            font-weight: 800;
+        }
+
+        .admin-nav-link:hover {
+            color: #6845c5 !important;
+        }
+
+        .notification-link {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #edf0ff;
+            color: var(--primary);
+            font-size: 20px;
+            transition: .2s;
+        }
+
+        .notification-link:hover {
+            background: #e1e5ff;
+            transform: translateY(-2px);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            display: grid;
+            place-items: center;
+            border-radius: 20px;
+            background: #ed5267;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            border: 2px solid white;
+        }
+
+        .profile-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: #e8ebff;
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .profile-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            padding: 38px 42px;
+            border-radius: 25px;
+            background: linear-gradient(115deg, #263b83, #5367e8 65%, #8067e8);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            box-shadow: 0 18px 40px rgba(83, 103, 232, .2);
+        }
+
+        .welcome-banner::before,
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .welcome-banner::before {
+            width: 300px;
+            height: 300px;
+            right: 90px;
+            top: -180px;
+        }
+
+        .welcome-banner::after {
+            width: 220px;
+            height: 220px;
+            right: -40px;
+            bottom: -150px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            opacity: .8;
+            margin-bottom: 13px;
+        }
+
+        .welcome-banner h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(26px, 3.5vw, 37px);
+            letter-spacing: -1.2px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-banner p {
+            max-width: 520px;
+            line-height: 1.7;
+            color: rgba(255,255,255,.83);
+            font-size: 14px;
+        }
+
+        .banner-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 24px;
+        }
+
+        .banner-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 19px;
+            border-radius: 11px;
+            background: white;
+            color: #4054d6;
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .banner-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0,0,0,.15);
+        }
+
+        .banner-btn.secondary {
+            color: white;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.3);
+        }
+
+        .banner-art {
+            position: relative;
+            z-index: 1;
+            width: 175px;
+            height: 175px;
+            min-width: 145px;
+            border-radius: 35px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.2);
+            font-size: 78px;
+            transform: rotate(5deg);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 15px;
+            margin: 36px 0 18px;
+        }
+
+        .section-heading h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 19px;
+            letter-spacing: -.5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .text-link {
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .stat-card {
+            padding: 23px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 19px;
+            box-shadow: var(--shadow);
+            transition: .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 17px 35px rgba(35,50,90,.1);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+        }
+
+        .icon-blue { background: #edf0ff; }
+        .icon-orange { background: #fff3e5; }
+        .icon-green { background: #e5f8f0; }
+        .icon-purple { background: #f1ebff; }
+
+        .stat-tag {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--muted);
+            background: #f5f6fa;
+            padding: 6px 9px;
+            border-radius: 20px;
+        }
+
+        .stat-number {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            align-items: start;
+            margin-top: 36px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 23px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .panel-heading h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+        }
+
+        .panel-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .report-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border: 1px solid #f0f2f8;
+            border-radius: 14px;
+            transition: .2s;
+        }
+
+        .report-item:hover {
+            border-color: #dce2ff;
+            background: #fafbff;
+            transform: translateX(3px);
+        }
+
+        .report-image {
+            width: 67px;
+            height: 67px;
+            min-width: 67px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #f0f2fa;
+        }
+
+        .report-placeholder {
+            display: grid;
+            place-items: center;
+            font-size: 27px;
+        }
+
+        .report-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .report-info h4 {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-meta {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .report-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 7px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .pill-lost { background: #fff0e8; color: #d9793d; }
+        .pill-found { background: #e5f8ef; color: #16885e; }
+        .pill-open { background: #edf0ff; color: #5367e8; }
+        .pill-resolved { background: #e5f8ef; color: #16885e; }
+
+        .claim-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .claim-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f2f8;
+        }
+
+        .claim-item:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .claim-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #f0edff;
+            font-size: 17px;
+        }
+
+        .claim-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .claim-info h4 {
+            font-size: 12px;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .claim-info p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .status-pending { color: #c17c25; background: #fff4df; }
+        .status-approved { color: #16885e; background: #e5f8ef; }
+        .status-rejected { color: #d45a62; background: #ffedef; }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state h4 {
+            color: var(--navy);
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 36px;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 19px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            box-shadow: var(--shadow);
+            transition: .2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            border-color: #dce2ff;
+        }
+
+        .action-icon {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #edf0ff;
+            font-size: 20px;
+        }
+
+        .action-card h4 {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .action-card p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .bottom-banner {
+            margin-top: 30px;
+            padding: 25px 28px;
+            border-radius: 19px;
+            background: #182747;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .bottom-banner h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            margin-bottom: 7px;
+        }
+
+        .bottom-banner p {
+            color: #b7c2d9;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .bottom-banner a {
+            white-space: nowrap;
+            background: #6578f0;
+            padding: 12px 17px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9aa3b5;
+            font-size: 11px;
+            padding: 30px 0 12px;
+        }
+
+        @media (max-width: 950px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .nav-links { gap: 14px; }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard-shell { padding: 20px 4%; }
+            .topbar { flex-wrap: wrap; margin-bottom: 25px; }
+            .nav-links {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                padding: 5px 0;
+            }
+            .profile-name, .profile-label { display: none; }
+            .welcome-banner { padding: 28px 23px; }
+            .banner-art { display: none; }
+            .stats-grid { gap: 11px; }
+            .stat-card { padding: 17px; }
+            .stat-number { font-size: 27px; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .bottom-banner { align-items: flex-start; flex-direction: column; }
+            .panel { padding: 17px; }
+            .report-image { width: 55px; height: 55px; min-width: 55px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard-shell">
+
+    <header class="topbar">
+        <a href="{{ url_for('main.home') }}" class="brand">Find<span>It.</span></a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('main.home') }}">Home</a>
+            <a href="{{ url_for('main.dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('main.browse_items') }}">Browse Items</a>
+            <a href="{{ url_for('main.my_claims') }}">My Claims</a>
+            <a href="{{ url_for('main.received_claims') }}">Received Claims</a>
+
+            {% if session.get('user_role') == 'admin' %}
+                <a href="{{ url_for('main.admin_dashboard') }}"
+                   class="admin-nav-link"
+                   title="Open Admin Dashboard">
+                    🛡️ Admin Panel
+                </a>
+            {% endif %}
+
+            <a href="{{ url_for('main.notifications') }}"
+               class="notification-link"
+               title="Notifications"
+               aria-label="Notifications">
+
+                🔔
+
+                {% set unread = unread_count|default(0) %}
+                {% if unread > 0 %}
+                    <span class="notification-count">
+                        {{ unread if unread < 100 else '99+' }}
+                    </span>
+                {% endif %}
+            </a>
+        </nav>
+
+        <div class="profile-area">
+            <div class="avatar">
+                {{ session.get('user_name', 'U')[0]|upper }}
+            </div>
+            <div>
+                <div class="profile-name">{{ session.get('user_name', 'User') }}</div>
+                <div class="profile-label">Community Member</div>
+            </div>
+        </div>
+    </header>
+
+    <section class="welcome-banner">
+        <div class="welcome-content">
+            <div class="eyebrow">YOUR PERSONAL WORKSPACE</div>
+            <h1>Welcome back, {{ session.get('user_name', 'there') }}! 👋</h1>
+            <p>
+                Every report brings someone closer to finding what they have lost.
+                Keep your community connected, one discovery at a time.
+            </p>
+
+            <div class="banner-actions">
+                <a href="{{ url_for('main.report_item') }}" class="banner-btn">
+                    + Report an Item
+                </a>
+                <a href="{{ url_for('main.browse_items') }}" class="banner-btn secondary">
+                    Explore Reports →
+                </a>
+            </div>
+        </div>
+
+        <div class="banner-art">🔎</div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h2>Your Activity Overview</h2>
+                <p>A quick look at your contribution to the FindIt community.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-blue">📋</div>
+                    <span class="stat-tag">YOUR ACTIVITY</span>
+                </div>
+                <div class="stat-number">{{ total_reports }}</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-orange">🔍</div>
+                    <span class="stat-tag">MISSING</span>
+                </div>
+                <div class="stat-number">{{ lost_count }}</div>
+                <div class="stat-label">Lost Items Reported</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-green">🎁</div>
+                    <span class="stat-tag">DISCOVERED</span>
+                </div>
+                <div class="stat-number">{{ found_count }}</div>
+                <div class="stat-label">Found Items Reported</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon icon-purple">⏳</div>
+                    <span class="stat-tag">AWAITING</span>
+                </div>
+                <div class="stat-number">{{ pending_claims }}</div>
+                <div class="stat-label">Pending Claims</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>📦 Your Recent Reports</h3>
+                <a href="{{ url_for('main.browse_items') }}" class="text-link">Explore →</a>
+            </div>
+
+            <div class="report-list">
+                {% for item in recent_items %}
+                    <div class="report-item">
+                        {% if item['image'] %}
+                            <img class="report-image"
+                                 src="{{ url_for('static', filename=item['image']) }}"
+                                 alt="{{ item['title'] }}">
+                        {% else %}
+                            <div class="report-image report-placeholder">📦</div>
+                        {% endif %}
+
+                        <div class="report-info">
+                            <h4>{{ item['title'] }}</h4>
+                            <div class="report-meta">
+                                {{ item['category'] }} · {{ item['location'] }}
+                            </div>
+
+                            <div class="report-badges">
+                                <span class="pill {{ 'pill-lost' if item['item_type'] == 'Lost' else 'pill-found' }}">
+                                    {{ item['item_type'] }}
+                                </span>
+
+                                <span class="pill {{ 'pill-resolved' if item['status'] == 'Resolved' else 'pill-open' }}">
+                                    {{ item['status'] }}
+                                </span>
+                            </div>
+                            <a href="{{ url_for('main.edit_report', item_id=item['id']) }}"
+   class="edit-report-btn">
+    ✏️ Edit Report
+</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">🧭</div>
+                        <h4>Your journey starts here</h4>
+                        <p>You haven't reported an item yet. Create your first report and help reconnect someone with their belongings.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>💬 Recent Claim Activity</h3>
+                <a href="{{ url_for('main.my_claims') }}" class="text-link">View all →</a>
+            </div>
+
+            <div class="claim-list">
+                {% for claim in recent_claims %}
+                    <div class="claim-item">
+                        <div class="claim-icon">🤝</div>
+
+                        <div class="claim-info">
+                            <h4>{{ claim['item_title'] }}</h4>
+                            <p>
+                                {% if claim['claimant_name'] %}
+                                    {{ claim['claimant_name'] }}
+                                {% else %}
+                                    Claim activity
+                                {% endif %}
+                                · {{ claim['created_at'] }}
+                            </p>
+                            <div class="report-badges">
+                                <span class="pill status-{{ claim['status']|lower }}">
+                                    {{ claim['status'] }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">💌</div>
+                        <h4>No claim activity yet</h4>
+                        <p>When someone submits or updates a claim, the activity will appear here.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h2>Quick Actions</h2>
+                <p>Everything you need, just one click away.</p>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <a href="{{ url_for('main.report_item') }}" class="action-card">
+                <div class="action-icon">📝</div>
+                <div>
+                    <h4>Report an Item</h4>
+                    <p>Share a lost or found item.</p>
+                </div>
+            </a>
+
+            <a href="{{ url_for('main.browse_items') }}" class="action-card">
+                <div class="action-icon">🔎</div>
+                <div>
+                    <h4>Browse Reports</h4>
+                    <p>Discover community reports.</p>
+                </div>
+            </a>
+
+            <a href="{{ url_for('main.my_claims') }}" class="action-card">
+                <div class="action-icon">📨</div>
+                <div>
+                    <h4>Track My Claims</h4>
+                    <p>Check your claim status.</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="bottom-banner">
+        <div>
+            <h3>Small actions. Meaningful reunions. 💙</h3>
+            <p>Be part of a community that helps lost belongings find their way home.</p>
+        </div>
+        <a href="{{ url_for('main.browse_items') }}">Explore FindIt →</a>
+    </section>
+
+    <footer class="footer">
+        © 2026 FindIt · Your Community Lost & Found Platform
+    </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+\<!DOCTYPE html>
+
+\<html lang="en"> \<head>     \<meta charset="UTF-8">     \<meta name="viewport" content="width=device-width, initial-scale=1.0">     \<title>Notifications | FindIt\</title>
+
+```
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/notifications.css') }}">
+```
+
+\</head>
+
+\<body>
+
+\<header class="topbar">
+&#x20;   \<a href="{{ url_for('main.dashboard') }}" class="brand">
+&#x20;       Find\<span>It\</span>
+&#x20;   \</a>
+
+```
+<nav>
+    <a href="{{ url_for('main.home') }}">Home</a>
+    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('main.browse_items') }}">Browse Items</a>
+    <a href="{{ url_for('main.my_claims') }}">My Claims</a>
+    <a href="{{ url_for('main.received_claims') }}">Received Claims</a>
+    <a href="{{ url_for('main.notifications') }}" class="active">Notifications</a>
+</nav>
+```
+
+\</header>
+
+\<main class="page-container">
+
+```
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR ACTIVITY</p>
+        <h1>Notification Center</h1>
+        <p class="subtitle">
+            Stay updated on claims and activity related to your reports.
+        </p>
+    </div>
+
+    <div class="notification-summary">
+        <span class="summary-number">{{ unread_count }}</span>
+        <span class="summary-label">Unread notifications</span>
+    </div>
+</section>
+
+<section class="notification-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>All Notifications</h2>
+            <p>Your latest updates appear here.</p>
+        </div>
+
+        <span class="total-count">
+            {{ notifications|length }} total
+        </span>
+    </div>
+
+    {% if notifications %}
+
+    <div class="notification-list">
+
+        {% for notification in notifications %}
+
+        <div class="notification-card {% if not notification['is_read'] %}unread{% else %}read{% endif %}">
+
+            <div class="notification-icon">
+                {% if not notification['is_read'] %}
+                    <span>●</span>
+                {% else %}
+                    <span>✓</span>
+                {% endif %}
+            </div>
+
+            <div class="notification-content">
+
+                <p class="notification-message">
+                    {{ notification['message'] }}
+                </p>
+
+                <span class="notification-time">
+                    {{ notification['created_at'] }}
+                </span>
+
+                {% if not notification['is_read'] %}
+                    <span class="unread-label">NEW</span>
+                {% else %}
+                    <span class="read-label">READ</span>
+                {% endif %}
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.mark_notification_read', notification_id=notification['id']) }}">
+
+                <button type="submit" class="open-button">
+                    Open <span>→</span>
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">♧</div>
+
+        <h3>You're all caught up!</h3>
+
+        <p>
+            You don't have any notifications right now.
+            New updates will appear here.
+        </p>
+
+        <a href="{{ url_for('main.dashboard') }}" class="back-button">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+<a href="{{ url_for('main.dashboard') }}" class="back-link">
+    ← Back to Dashboard
+</a>
+```
+
+\</main>
+
+\</body>
+\</html>

@@ -1,0 +1,376 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f6fc;
+    color: #20243a;
+    min-height: 100vh;
+}
+
+.navbar {
+    background: #ffffff;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: #242b50;
+    text-decoration: none;
+}
+
+.logo span {
+    color: #6475ed;
+}
+
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #656b80;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.navbar nav a:hover,
+.navbar nav a.active {
+    color: #5969df;
+}
+
+.container {
+    width: 86%;
+    max-width: 1250px;
+    margin: 55px auto;
+}
+
+.page-heading {
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    color: #6676e8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.page-heading h1 {
+    font-size: 38px;
+    margin: 12px 0;
+    color: #222747;
+}
+
+.page-heading p {
+    color: #777d91;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.search-panel {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(35, 45, 90, 0.05);
+    margin-bottom: 38px;
+}
+
+.search-panel form {
+    display: flex;
+    gap: 12px;
+}
+
+.search-panel input,
+.search-panel select {
+    padding: 14px;
+    border: 1px solid #e5e7f0;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+    background: #fff;
+}
+
+.search-panel input {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-panel input:focus,
+.search-panel select:focus {
+    border-color: #6878e9;
+}
+
+.search-panel button {
+    background: #6374e8;
+    color: white;
+    border: none;
+    padding: 0 24px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-panel button:hover {
+    background: #4e5fce;
+}
+
+.reset-button {
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    color: #626b83;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.results-heading h2 {
+    font-size: 21px;
+    color: #282e4c;
+}
+
+.results-heading span {
+    font-size: 13px;
+    color: #858ba0;
+}
+
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.item-card {
+    background: white;
+    padding: 24px;
+    border-radius: 15px;
+    border: 1px solid #eceef5;
+    box-shadow: 0 5px 20px rgba(35, 45, 90, 0.035);
+    transition: 0.25s;
+}
+
+.item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(35, 45, 90, 0.08);
+}
+
+.item-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.item-type,
+.item-status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.item-type.lost {
+    background: #fff0ee;
+    color: #d65c50;
+}
+
+.item-type.found {
+    background: #e9f9f0;
+    color: #26965d;
+}
+
+.item-status {
+    background: #f0f1f8;
+    color: #6c7289;
+}
+
+.item-card h3 {
+    font-size: 19px;
+    color: #292f50;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.category {
+    display: inline-block;
+    font-size: 11px;
+    color: #6877df;
+    background: #f0f1ff;
+    padding: 5px 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+
+.description {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #777d91;
+    min-height: 65px;
+    overflow-wrap: anywhere;
+}
+
+.item-details {
+    border-top: 1px solid #eef0f5;
+    margin-top: 18px;
+    padding-top: 15px;
+}
+
+.item-details p {
+    font-size: 12px;
+    color: #747b90;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    background: white;
+    text-align: center;
+    padding: 55px 20px;
+    border-radius: 15px;
+}
+
+.empty-state h3 {
+    color: #282e4c;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #858ba0;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.empty-state a {
+    color: #6374e8;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #9297a8;
+    font-size: 12px;
+    margin-top: 60px;
+}
+
+@media (max-width: 900px) {
+    .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar nav {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .container {
+        width: 90%;
+        margin-top: 35px;
+    }
+
+    .page-heading h1 {
+        font-size: 30px;
+    }
+
+    .search-panel form {
+        flex-direction: column;
+    }
+
+    .search-panel input,
+    .search-panel select,
+    .search-panel button,
+    .reset-button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .search-panel button {
+        padding: 12px;
+    }
+
+    .items-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* Claim Submission Section */
+.claim-section {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.claim-section label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5e7eb;
+}
+
+.claim-section textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    background: #111827;
+    color: #f9fafb;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.claim-section textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.claim-section button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #6366f1;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.claim-section button:hover {
+    background: #4f46e5;
+}

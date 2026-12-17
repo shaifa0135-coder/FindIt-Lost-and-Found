@@ -1,0 +1,225 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Edit Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/report.css') }}">
+
+    <style>
+        .edit-wrapper {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 25px;
+        }
+
+        .edit-heading {
+            margin-bottom: 25px;
+        }
+
+        .edit-heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .edit-heading p {
+            opacity: .7;
+        }
+
+        .current-image {
+            margin: 15px 0;
+        }
+
+        .current-image img {
+            width: 180px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .remove-image {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .edit-actions button,
+        .edit-actions a {
+            padding: 13px 22px;
+            border-radius: 10px;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .save-btn {
+            background: #6558e8;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e9e9f2;
+            color: #333;
+        }
+
+        #imagePreview {
+            display: none;
+            width: 180px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="edit-wrapper">
+
+    <div class="edit-heading">
+        <h1>✏️ Edit Your Report</h1>
+        <p>Update your item information and keep your report accurate.</p>
+    </div>
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        <div class="form-group">
+            <label for="item_type">Report Type</label>
+            <select name="item_type" id="item_type" required>
+                <option value="Lost"
+                    {% if item['item_type']|lower == 'lost' %}selected{% endif %}>
+                    Lost Item
+                </option>
+                <option value="Found"
+                    {% if item['item_type']|lower == 'found' %}selected{% endif %}>
+                    Found Item
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Item Title</label>
+            <input type="text" id="title" name="title"
+                   value="{{ item['title'] }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category"
+                   value="{{ item['category'] }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description"
+                      rows="5" required>{{ item['description'] }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location"
+                   value="{{ item['location'] }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="item_date">Date</label>
+            <input type="date" id="item_date" name="item_date"
+                   value="{{ item['item_date'] }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Current Photo</label>
+
+            {% if item['image'] %}
+                <div class="current-image" id="currentImage">
+                    <img src="{{ url_for('static', filename=item['image']) }}"
+                         alt="Current item photo">
+
+                    <label class="remove-image">
+                        <input type="checkbox"
+                               name="remove_image"
+                               value="yes"
+                               id="removeImage">
+                        Remove current photo
+                    </label>
+                </div>
+            {% else %}
+                <p>No photo uploaded yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="item_image">Upload Replacement Photo (Optional)</label>
+            <input type="file"
+                   id="item_image"
+                   name="item_image"
+                   accept=".png,.jpg,.jpeg,.webp">
+
+            <img id="imagePreview" alt="New photo preview">
+            <p>Maximum size: 5 MB. PNG, JPG, JPEG or WEBP.</p>
+        </div>
+
+        <div class="edit-actions">
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="cancel-btn">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const imageInput = document.getElementById("item_image");
+    const imagePreview = document.getElementById("imagePreview");
+    const removeImage = document.getElementById("removeImage");
+
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            imagePreview.style.display = "none";
+            return;
+        }
+
+        imagePreview.src = URL.createObjectURL(file);
+        imagePreview.style.display = "block";
+
+        if (removeImage) {
+            removeImage.checked = false;
+        }
+    });
+
+    if (removeImage) {
+        removeImage.addEventListener("change", function () {
+            if (this.checked) {
+                imageInput.value = "";
+                imagePreview.style.display = "none";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Claim Monitoring</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .claim-controls {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0;
+            flex-wrap: wrap;
+        }
+
+        .claim-controls input,
+        .claim-controls select {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            color: #1f2937;
+        }
+
+        .claim-search {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .claim-controls select {
+            min-width: 155px;
+        }
+
+        .clear-btn {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #374151;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .clear-btn:hover {
+            background: #1f2937;
+        }
+
+        .claim-controls input:focus,
+        .claim-controls select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+        }
+
+        .claim-message {
+            max-width: 230px;
+            overflow-wrap: anywhere;
+        }
+
+        .claim-row[hidden] {
+            display: none;
+        }
+
+        .claim-empty {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .claim-empty.show {
+            display: block;
+        }
+
+        .claim-empty span {
+            font-size: 38px;
+        }
+
+        .claim-empty h3 {
+            margin: 12px 0 6px;
+        }
+
+        .claim-empty p {
+            color: #888;
+        }
+
+        @media(max-width: 600px) {
+            .claim-controls {
+                flex-direction: column;
+            }
+
+            .claim-search,
+            .claim-controls select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <div class="brand">Find<span>It</span></div>
+
+    <div class="header-right">
+        <span>Administrator: {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a>
+        <a href="{{ url_for('main.logout') }}" class="logout">Logout</a>
+    </div>
+</header>
+
+<main class="admin-container">
+
+    <section class="welcome">
+        <p class="eyebrow">ADMINISTRATION / CLAIMS</p>
+        <h1>Claim Monitoring</h1>
+        <p>Monitor and analyze all claims submitted across the FindIt platform.</p>
+    </section>
+
+    <section class="user-summary">
+        <div>
+            <span>Total Claims</span>
+            <h2>{{ claims|length }}</h2>
+        </div>
+        <div class="summary-icon">📋</div>
+    </section>
+
+    <section class="users-section">
+
+        <div class="section-heading">
+            <h2>All Submitted Claims</h2>
+            <span id="claimCount">{{ claims|length }} claims found</span>
+        </div>
+
+        {% if claims %}
+
+        <div class="claim-controls">
+
+            <input
+                type="text"
+                id="claimSearch"
+                class="claim-search"
+                placeholder="Search item, claimant or reporter..."
+            >
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+
+            <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="lost">Lost</option>
+                <option value="found">Found</option>
+            </select>
+
+            <button type="button" class="clear-btn" id="clearFilters">
+                Clear Filters
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Claimant</th>
+                        <th>Reporter</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for claim in claims %}
+
+                    <tr
+                        class="claim-row"
+                        data-status="{{ claim.status|lower }}"
+                        data-type="{{ claim.item_type|lower }}"
+                        data-search="{{ (claim.item_title ~ ' ' ~ claim.claimant_name ~ ' ' ~ claim.reporter_name ~ ' ' ~ claim.message)|lower }}"
+                    >
+                        <td>#{{ claim.id }}</td>
+
+                        <td class="user-name">{{ claim.item_title }}</td>
+
+                        <td>{{ claim.item_type }}</td>
+
+                        <td>{{ claim.claimant_name }}</td>
+
+                        <td>{{ claim.reporter_name }}</td>
+
+                        <td class="claim-message">{{ claim.message }}</td>
+
+                        <td>{{ claim.created_at }}</td>
+
+                        <td>
+                            {% if claim.status == 'Approved' %}
+                                <span class="role-badge admin-role">Approved</span>
+                            {% elif claim.status == 'Rejected' %}
+                                <span class="role-badge rejected-role">Rejected</span>
+                            {% else %}
+                                <span class="role-badge pending-role">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="claim-empty" id="noClaimResults">
+            <span>🔍</span>
+            <h3>No matching claims</h3>
+            <p>Try changing your search or filter criteria.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-users">
+            <span>📋</span>
+            <h3>No claims found</h3>
+            <p>Submitted claims will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        FindIt Admin Panel · Claim Monitoring
+    </footer>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("claimSearch");
+    const statusFilter = document.getElementById("statusFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const clearButton = document.getElementById("clearFilters");
+
+    const rows = document.querySelectorAll(".claim-row");
+    const claimCount = document.getElementById("claimCount");
+    const emptyMessage = document.getElementById("noClaimResults");
+
+    function filterClaims() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedStatus = statusFilter.value;
+        const selectedType = typeFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const searchText = row.dataset.search;
+            const claimStatus = row.dataset.status;
+            const claimType = row.dataset.type;
+
+            const matchesSearch = searchText.includes(searchValue);
+            const matchesStatus =
+                !selectedStatus || claimStatus === selectedStatus;
+            const matchesType =
+                !selectedType || claimType === selectedType;
+
+            const visible =
+                matchesSearch && matchesStatus && matchesType;
+
+            row.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        claimCount.textContent =
+            visibleCount +
+            (visibleCount === 1 ? " claim found" : " claims found");
+
+        if (emptyMessage) {
+            emptyMessage.classList.toggle("show", visibleCount === 0);
+        }
+    }
+
+    searchInput.addEventListener("input", filterClaims);
+    statusFilter.addEventListener("change", filterClaims);
+    typeFilter.addEventListener("change", filterClaims);
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        statusFilter.value = "";
+        typeFilter.value = "";
+        filterClaims();
+    });
+
+});
+</script>
+
+</body>
+</html>

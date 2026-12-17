@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Activity Logs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .activity-controls {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0;
+            flex-wrap: wrap;
+        }
+
+        .activity-controls input,
+        .activity-controls select {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            color: #1f2937;
+        }
+
+        .activity-search {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .activity-controls select {
+            min-width: 170px;
+        }
+
+        .clear-btn {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #374151;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .clear-btn:hover {
+            background: #1f2937;
+        }
+
+        .activity-controls input:focus,
+        .activity-controls select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+        }
+
+        .activity-row[hidden] {
+            display: none;
+        }
+
+        .activity-action {
+            max-width: 420px;
+            overflow-wrap: anywhere;
+        }
+
+        .activity-empty {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .activity-empty.show {
+            display: block;
+        }
+
+        .activity-empty span {
+            font-size: 38px;
+        }
+
+        .activity-empty h3 {
+            margin: 12px 0 6px;
+        }
+
+        .activity-empty p {
+            color: #888;
+        }
+
+        @media(max-width: 600px) {
+            .activity-controls {
+                flex-direction: column;
+            }
+
+            .activity-search,
+            .activity-controls select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <div class="brand">Find<span>It</span></div>
+
+    <div class="header-right">
+        <span>Administrator: {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a>
+        <a href="{{ url_for('main.logout') }}" class="logout">Logout</a>
+    </div>
+</header>
+
+<main class="admin-container">
+
+    <section class="welcome">
+        <p class="eyebrow">ADMINISTRATION / ACTIVITY</p>
+        <h1>Activity Logs</h1>
+        <p>Monitor and review important activities performed across the FindIt platform.</p>
+    </section>
+
+    <section class="user-summary">
+        <div>
+            <span>Total Recorded Activities</span>
+            <h2>{{ logs|length }}</h2>
+        </div>
+        <div class="summary-icon">📊</div>
+    </section>
+
+    <section class="users-section">
+
+        <div class="section-heading">
+            <h2>Platform Activity History</h2>
+            <span id="activityCount">{{ logs|length }} activities found</span>
+        </div>
+
+        {% if logs %}
+
+        <div class="activity-controls">
+
+            <input
+                type="text"
+                id="activitySearch"
+                class="activity-search"
+                placeholder="Search username or activity..."
+            >
+
+            <select id="activityFilter">
+                <option value="">All Activities</option>
+                <option value="registration">Registration</option>
+                <option value="login">Login</option>
+                <option value="logout">Logout</option>
+                <option value="report">Report Activities</option>
+                <option value="claim">Claim Activities</option>
+                <option value="admin">Admin Activities</option>
+            </select>
+
+            <button type="button" class="clear-btn" id="clearFilters">
+                Clear Filters
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>Log ID</th>
+                        <th>User</th>
+                        <th>Activity</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in logs %}
+
+                    <tr
+                        class="activity-row"
+                        data-search="{{ ((log.user_name or 'Unknown User') ~ ' ' ~ log.action)|lower }}"
+                        data-action="{{ log.action|lower }}"
+                    >
+                        <td>#{{ log.id }}</td>
+
+                        <td class="user-name">
+                            {{ log.user_name or 'Unknown User' }}
+                        </td>
+
+                        <td class="activity-action">
+                            {{ log.action }}
+                        </td>
+
+                        <td>{{ log.created_at }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="activity-empty" id="noActivityResults">
+            <span>🔍</span>
+            <h3>No matching activities</h3>
+            <p>Try changing your search or activity filter.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-users">
+            <span>📊</span>
+            <h3>No activity recorded yet</h3>
+            <p>Platform activities will appear here when recorded.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        FindIt Admin Panel · Activity Logs
+    </footer>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("activitySearch");
+    const activityFilter = document.getElementById("activityFilter");
+    const clearButton = document.getElementById("clearFilters");
+
+    const rows = document.querySelectorAll(".activity-row");
+    const activityCount = document.getElementById("activityCount");
+    const emptyMessage = document.getElementById("noActivityResults");
+
+    function filterActivities() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedActivity = activityFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const searchText = row.dataset.search;
+            const action = row.dataset.action;
+
+            const matchesSearch = searchText.includes(searchValue);
+
+            let matchesActivity = true;
+
+            if (selectedActivity === "registration") {
+                matchesActivity = action.includes("registration");
+            }
+            else if (selectedActivity === "login") {
+                matchesActivity =
+                    action.includes("login") && !action.includes("logout");
+            }
+            else if (selectedActivity === "logout") {
+                matchesActivity = action.includes("logout");
+            }
+            else if (selectedActivity === "report") {
+                matchesActivity = action.includes("report");
+            }
+            else if (selectedActivity === "claim") {
+                matchesActivity = action.includes("claim");
+            }
+            else if (selectedActivity === "admin") {
+                matchesActivity = action.includes("admin");
+            }
+
+            const visible = matchesSearch && matchesActivity;
+
+            row.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        activityCount.textContent =
+            visibleCount +
+            (visibleCount === 1 ? " activity found" : " activities found");
+
+        if (emptyMessage) {
+            emptyMessage.classList.toggle("show", visibleCount === 0);
+        }
+    }
+
+    searchInput.addEventListener("input", filterActivities);
+    activityFilter.addEventListener("change", filterActivities);
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        activityFilter.value = "";
+        filterActivities();
+    });
+
+});
+</script>
+
+</body>
+</html>

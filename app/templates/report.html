@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Item | FindIt</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+
+    <style>
+        .upload-section {
+            margin-top: 25px;
+        }
+
+        .upload-box {
+            border: 2px dashed #64748b;
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s ease;
+            background: rgba(100, 116, 139, 0.06);
+        }
+
+        .upload-box:hover,
+        .upload-box.dragover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+
+        .upload-box h3 {
+            margin-bottom: 8px;
+        }
+
+        .upload-box p {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .upload-box input {
+            display: none;
+        }
+
+        .upload-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .image-preview {
+            display: none;
+            margin-top: 20px;
+            position: relative;
+            max-width: 350px;
+        }
+
+        .image-preview img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .remove-image {
+            margin-top: 10px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #dc2626;
+            color: white;
+            cursor: pointer;
+        }
+
+        .upload-note {
+            margin-top: 10px;
+            font-size: 12px;
+            opacity: 0.65;
+        }
+
+        .upload-error {
+            display: none;
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    <nav class="navbar">
+        <a href="{{ url_for('main.home') }}" class="logo">Find<span>It.</span></a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('main.home') }}">Home</a>
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        </div>
+
+        <div class="nav-actions">
+            <a href="{{ url_for('main.logout') }}" class="nav-button">Logout</a>
+        </div>
+    </nav>
+
+    <main class="report-container">
+
+        <div class="report-heading">
+            <span class="eyebrow">COMMUNITY ITEM REPORTING</span>
+            <h1>Report an <span>Item.</span></h1>
+            <p>Share the details so the community can help reconnect belongings with their owners.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('main.report_item') }}"
+              class="report-form"
+              enctype="multipart/form-data">
+
+            <div class="form-section">
+                <h2>01. Report Information</h2>
+                <p>First, tell us what kind of report you want to submit.</p>
+
+                <label for="item_type">Report Type</label>
+                <select name="item_type" id="item_type" required>
+                    <option value="">Select report type</option>
+                    <option value="Lost">I lost an item</option>
+                    <option value="Found">I found an item</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <h2>02. Item Details</h2>
+
+                <label for="title">Item Name</label>
+                <input type="text" id="title" name="title"
+                       placeholder="e.g. Black wallet" maxlength="100" required>
+
+                <label for="category">Category</label>
+                <select name="category" id="category" required>
+                    <option value="">Choose a category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Documents">Documents</option>
+                    <option value="Bags">Bags</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Keys">Keys</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="5"
+                          maxlength="1500"
+                          placeholder="Describe the item and any identifying features..."
+                          required></textarea>
+            </div>
+
+            <div class="form-section upload-section">
+                <h2>03. Item Photograph</h2>
+                <p>Adding a photograph can help others identify the item.</p>
+
+                <label for="item_image">Upload Item Image (Optional)</label>
+
+                <div class="upload-box" id="uploadBox">
+                    <div class="upload-icon">📷</div>
+                    <h3>Drag and drop your image here</h3>
+                    <p>Or select an image from your device</p>
+
+                    <label for="item_image" class="upload-button">
+                        Choose Image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="item_image"
+                        name="item_image"
+                        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                    >
+                </div>
+
+                <p class="upload-note">
+                    Supported formats: PNG, JPG, JPEG, WEBP. Maximum size: 5 MB.
+                </p>
+
+                <p class="upload-error" id="uploadError"></p>
+
+                <div class="image-preview" id="imagePreview">
+                    <img id="previewImage" src="" alt="Selected item preview">
+                    <br>
+                    <button type="button" class="remove-image" id="removeImage">
+                        Remove Image
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>04. Location & Date</h2>
+
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location"
+                       maxlength="200"
+                       placeholder="Where was it lost or found?" required>
+
+                <label for="item_date">Date</label>
+                <input type="date" id="item_date" name="item_date" required>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('main.dashboard') }}" class="cancel-button">Cancel</a>
+                <button type="submit" class="submit-button">Submit Report →</button>
+            </div>
+
+        </form>
+
+    </main>
+
+    <script>
+        const imageInput = document.getElementById("item_image");
+        const uploadBox = document.getElementById("uploadBox");
+        const imagePreview = document.getElementById("imagePreview");
+        const previewImage = document.getElementById("previewImage");
+        const removeImage = document.getElementById("removeImage");
+        const uploadError = document.getElementById("uploadError");
+
+        let previewURL = null;
+
+        function showError(message) {
+            uploadError.textContent = message;
+            uploadError.style.display = "block";
+        }
+
+        function clearError() {
+            uploadError.textContent = "";
+            uploadError.style.display = "none";
+        }
+
+        function clearPreview() {
+            if (previewURL) {
+                URL.revokeObjectURL(previewURL);
+                previewURL = null;
+            }
+
+            imageInput.value = "";
+            previewImage.src = "";
+            imagePreview.style.display = "none";
+        }
+
+        function handleFile(file) {
+            clearError();
+
+            if (!file) return;
+
+            const allowedTypes = [
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                clearPreview();
+                showError("Please select a PNG, JPG, JPEG, or WEBP image.");
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                clearPreview();
+                showError("Image size must not exceed 5 MB.");
+                return;
+            }
+
+            clearPreview();
+
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            imageInput.files = dataTransfer.files;
+
+            previewURL = URL.createObjectURL(file);
+            previewImage.src = previewURL;
+            imagePreview.style.display = "block";
+        }
+
+        imageInput.addEventListener("change", function () {
+            handleFile(this.files[0]);
+        });
+
+        removeImage.addEventListener("click", function () {
+            clearPreview();
+            clearError();
+        });
+
+        uploadBox.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            uploadBox.classList.add("dragover");
+        });
+
+        uploadBox.addEventListener("dragleave", function () {
+            uploadBox.classList.remove("dragover");
+        });
+
+        uploadBox.addEventListener("drop", function (event) {
+            event.preventDefault();
+            uploadBox.classList.remove("dragover");
+
+            const file = event.dataTransfer.files[0];
+            handleFile(file);
+        });
+    </script>
+
+</body>
+</html>

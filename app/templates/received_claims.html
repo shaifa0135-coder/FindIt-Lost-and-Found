@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Received Claims</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/received_claims.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('main.dashboard') }}" class="logo">FindIt</a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.browse_items') }}">Browse Items</a>
+        <a href="{{ url_for('main.my_claims') }}">My Claims</a>
+        <a href="{{ url_for('main.received_claims') }}" class="active">Received Claims</a>
+        <a href="{{ url_for('main.logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="page-container">
+
+    <header class="page-header">
+        <span class="eyebrow">REPORTER MANAGEMENT</span>
+        <h1>Received Claims</h1>
+        <p>Review claims submitted on the items you reported.</p>
+    </header>
+
+    <section class="claims-list">
+
+        {% for claim in claims %}
+
+        <article class="claim-card">
+
+            <div class="claim-top">
+                <span class="claim-category">{{ claim['category'] }}</span>
+
+                <span class="claim-status {{ claim['status']|lower }}">
+                    {{ claim['status'] }}
+                </span>
+            </div>
+
+            <h2>{{ claim['item_title'] }}</h2>
+
+            <div class="claim-details">
+                <p><strong>Location:</strong> {{ claim['location'] }}</p>
+                <p><strong>Claimant:</strong> {{ claim['claimant_name'] }}</p>
+                <p><strong>Email:</strong> {{ claim['claimant_email'] }}</p>
+                <p><strong>Submitted:</strong> {{ claim['created_at'] }}</p>
+            </div>
+
+            <div class="claim-message">
+                <h3>Claimant's Explanation</h3>
+                <p>{{ claim['message'] }}</p>
+            </div>
+
+            {% if claim['status'] == 'Pending' %}
+
+            <div class="decision-section">
+
+                <form method="POST"
+                      action="{{ url_for('main.decide_claim', claim_id=claim['id']) }}">
+
+                    <button type="submit"
+                            name="decision"
+                            value="Approved"
+                            class="approve-btn">
+                        Approve Claim
+                    </button>
+
+                    <button type="submit"
+                            name="decision"
+                            value="Rejected"
+                            class="reject-btn">
+                        Reject Claim
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+        <div class="empty-state">
+            <h2>No Received Claims</h2>
+            <p>No one has submitted a claim on your reported items yet.</p>
+            <a href="{{ url_for('main.browse_items') }}">Browse Items</a>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

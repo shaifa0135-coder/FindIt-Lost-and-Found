@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt | Report Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .report-controls {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0;
+            flex-wrap: wrap;
+        }
+
+        .report-controls input,
+        .report-controls select {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            color: #1f2937;
+        }
+
+        .report-search {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .report-controls select {
+            min-width: 145px;
+        }
+
+        .clear-btn {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #374151;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .clear-btn:hover {
+            background: #1f2937;
+        }
+
+        .report-controls input:focus,
+        .report-controls select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+        }
+
+        .report-empty {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .report-empty span {
+            font-size: 38px;
+        }
+
+        .report-empty h3 {
+            margin: 12px 0 6px;
+        }
+
+        .report-empty p {
+            color: #888;
+        }
+
+        .report-empty.show {
+            display: block;
+        }
+
+        .report-row[hidden] {
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            .report-controls {
+                flex-direction: column;
+            }
+
+            .report-search,
+            .report-controls select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <div class="brand">Find<span>It</span></div>
+
+    <div class="header-right">
+        <span>Administrator: {{ session.get('user_name') }}</span>
+        <a href="{{ url_for('main.admin_dashboard') }}">Admin Dashboard</a>
+        <a href="{{ url_for('main.logout') }}" class="logout">Logout</a>
+    </div>
+</header>
+
+<main class="admin-container">
+
+    <section class="welcome">
+        <p class="eyebrow">ADMINISTRATION / REPORTS</p>
+        <h1>Report Management</h1>
+        <p>Monitor and manage all lost and found reports submitted on FindIt.</p>
+    </section>
+
+    <section class="user-summary">
+        <div>
+            <span>Total Reports</span>
+            <h2>{{ reports|length }}</h2>
+        </div>
+        <div class="summary-icon">📦</div>
+    </section>
+
+    <section class="users-section">
+
+        <div class="section-heading">
+            <h2>All Reports</h2>
+            <span id="reportCount">{{ reports|length }} reports found</span>
+        </div>
+
+        {% if reports %}
+
+        <div class="report-controls">
+
+            <input
+                type="text"
+                id="reportSearch"
+                class="report-search"
+                placeholder="Search title, reporter or location..."
+            >
+
+            <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="lost">Lost</option>
+                <option value="found">Found</option>
+            </select>
+
+            <select id="statusFilter">
+                <option value="">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="resolved">Resolved</option>
+            </select>
+
+            <button type="button" class="clear-btn" id="clearFilters">
+                Clear Filters
+            </button>
+
+        </div>
+
+        <div class="table-wrapper">
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Reporter</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reportTableBody">
+
+                    {% for report in reports %}
+
+                    <tr
+                        class="report-row"
+                        data-type="{{ report.item_type|lower }}"
+                        data-status="{{ report.status|lower }}"
+                        data-search="{{ (report.title ~ ' ' ~ report.reporter_name ~ ' ' ~ report.location ~ ' ' ~ report.category)|lower }}"
+                    >
+                        <td>#{{ report.id }}</td>
+
+                        <td class="user-name">{{ report.title }}</td>
+
+                        <td>{{ report.item_type }}</td>
+
+                        <td>{{ report.category }}</td>
+
+                        <td>{{ report.location }}</td>
+
+                        <td>{{ report.reporter_name }}</td>
+
+                        <td>{{ report.item_date }}</td>
+
+                        <td>
+                            {% if report.status == 'Resolved' %}
+                                <span class="role-badge admin-role">Resolved</span>
+                            {% else %}
+                                <span class="role-badge user-role">Open</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form
+                                method="POST"
+                                action="{{ url_for('main.admin_delete_report', item_id=report.id) }}"
+                                onsubmit="return confirm('Are you sure you want to permanently delete this report and its related claims?');"
+                            >
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="report-empty" id="noReportResults">
+            <span>🔍</span>
+            <h3>No matching reports</h3>
+            <p>Try changing your search or filter criteria.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-users">
+            <span>📦</span>
+            <h3>No reports found</h3>
+            <p>Submitted lost and found reports will appear here.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        FindIt Admin Panel · Report Management
+    </footer>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("reportSearch");
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const clearButton = document.getElementById("clearFilters");
+    const rows = document.querySelectorAll(".report-row");
+    const reportCount = document.getElementById("reportCount");
+    const emptyMessage = document.getElementById("noReportResults");
+
+    function filterReports() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedType = typeFilter.value;
+        const selectedStatus = statusFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const searchText = row.dataset.search;
+            const reportType = row.dataset.type;
+            const reportStatus = row.dataset.status;
+
+            const matchesSearch = searchText.includes(searchValue);
+            const matchesType = !selectedType || reportType === selectedType;
+            const matchesStatus = !selectedStatus || reportStatus === selectedStatus;
+
+            const visible = matchesSearch && matchesType && matchesStatus;
+
+            row.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        reportCount.textContent =
+            visibleCount + (visibleCount === 1 ? " report found" : " reports found");
+
+        if (emptyMessage) {
+            emptyMessage.classList.toggle("show", visibleCount === 0);
+        }
+    }
+
+    searchInput.addEventListener("input", filterReports);
+    typeFilter.addEventListener("change", filterReports);
+    statusFilter.addEventListener("change", filterReports);
+
+    clearButton.addEventListener("click", function () {
+        searchInput.value = "";
+        typeFilter.value = "";
+        statusFilter.value = "";
+        filterReports();
+    });
+
+});
+</script>
+
+</body>
+</html>
